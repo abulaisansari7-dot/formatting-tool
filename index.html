@@ -47,7 +47,7 @@ async function boot(bundle,base){
  py=await loadPyodide({indexURL:base});
  postMessage({type:'phase',text:'Installing formatting rules and reference data…'});
  for(const [path,text] of Object.entries(bundle)){const full='/app/'+path;py.FS.mkdirTree(full.slice(0,full.lastIndexOf('/')));py.FS.writeFile(full,text);}
- py.runPython("import os;os.environ['DATA_ORGANIZER_DIR']='/app'");
+ py.runPython("import os,sys,importlib;os.environ['DATA_ORGANIZER_DIR']='/app';os.chdir('/app');sys.path.insert(0,'/app');importlib.invalidate_caches()");
  runner=py.pyimport('runner');
 }
 onmessage=async e=>{const {id,method,args}=e.data;try{let value;
@@ -65,7 +65,7 @@ async function bootMain(bundle){
  message('Starting Python runtime…');await loadScript(PYODIDE+'pyodide.js');const py=await loadPyodide({indexURL:PYODIDE});
  message('Installing formatting rules and reference data…');
  for(const [path,text] of Object.entries(bundle)){const full='/app/'+path;py.FS.mkdirTree(full.slice(0,full.lastIndexOf('/')));py.FS.writeFile(full,text);}
- py.runPython("import os;os.environ['DATA_ORGANIZER_DIR']='/app'");const r=py.pyimport('runner');
+ py.runPython("import os,sys,importlib;os.environ['DATA_ORGANIZER_DIR']='/app';os.chdir('/app');sys.path.insert(0,'/app');importlib.invalidate_caches()");const r=py.pyimport('runner');
  mainRunner={inspect:(n,d)=>JSON.parse(r.inspect(n,d)),process:p=>JSON.parse(r.process(p,s=>showCounts(JSON.parse(s)))),bytes:m=>{const p=r[m]();const v=p.toJs();p.destroy();return v;}};
 }
 async function call(method,...args){
